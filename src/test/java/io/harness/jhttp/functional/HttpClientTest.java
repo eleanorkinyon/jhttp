@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import io.harness.jhttp.api.RequestProcessor;
+import io.harness.jhttp.processor.DirectoryListing;
 import io.harness.jhttp.server.HttpServer;
 import org.apache.commons.io.IOUtils;
 import org.apache.http.HttpResponse;
@@ -54,10 +56,12 @@ public class HttpClientTest {
 
     @Test
     public void testReflection() throws IOException {
-        Reflections reflections = new Reflections("com.baeldung.reflections");
+        Reflections reflections = new Reflections("io.harness.jhttp");
 
-        Set<Class<? extends Object>> allClasses =
-                reflections.getSubTypesOf(Object.class);
+        Set<Class<? extends RequestProcessor>> processors =
+                reflections.getSubTypesOf(RequestProcessor.class);
+        assertTrue("DirectoryListing should be a RequestProcessor",
+                processors.contains(DirectoryListing.class));
     }
 
 
@@ -69,7 +73,8 @@ public class HttpClientTest {
             IOException {
         final HttpResponse response = getResponse(uri);
         assertEquals(expectedStatus, response.getStatusLine().getStatusCode());
-        final String result = EntityUtils.toString(response.getEntity());
+        // Ignore inline styling (the demo changes the color per release); compare links and order only.
+        final String result = EntityUtils.toString(response.getEntity()).replaceAll(" style='[^']*'", "");
         final String expected = IOUtils.toString(this.getClass().getResourceAsStream(responsePath));
         assertEquals(expected, result);
     }
